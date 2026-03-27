@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sunny — HR Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-900: #042C53;
+      --blue-800: #0C447C;
+      --blue-600: #185FA5;
+      --blue-500: #378ADD;
+      --blue-300: #85B7EB;
+      --blue-100: #B5D4F4;
+      --blue-50:  #E6F1FB;
+      --gray-900: #1a1a1a;
+      --gray-700: #3a3a3a;
+      --gray-500: #6b6b6b;
+      --gray-400: #999;
+      --gray-300: #c4c4c4;
+      --gray-100: #f0f0f0;
+      --gray-50:  #f8f8f8;
+      --white: #ffffff;
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --red: #E24B4A;
+      --red-light: #FCEBEB;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --font: 'Sora', sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    html, body { height: 100%; font-family: var(--font); background: #EBF3FC; overflow: hidden; }
+
+    .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    .sidebar { background: var(--blue-900); display: flex; flex-direction: column; overflow: hidden; }
+
+    .sidebar-brand { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 36px; height: 36px; background: var(--blue-600);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .brand-name { font-size: 18px; font-weight: 600; color: var(--white); letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11px; color: var(--blue-300); margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .sidebar-section { padding: 16px 16px 8px; }
+    .sidebar-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--blue-300); opacity: 0.6; padding: 0 8px; margin-bottom: 8px; }
+
+    .new-chat-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--blue-600); border: none; color: var(--white);
+      font-family: var(--font); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: background 0.15s; margin-bottom: 8px;
+    }
+    .new-chat-btn:hover { background: var(--blue-500); }
+
+    .history-list { flex: 1; overflow-y: auto; padding: 0 16px; }
+    .history-list::-webkit-scrollbar { width: 3px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    .history-item {
+      padding: 10px 12px; border-radius: var(--radius-md);
+      cursor: pointer; margin-bottom: 2px; transition: background 0.12s;
+      border: 1px solid transparent;
+    }
+    .history-item:hover { background: rgba(255,255,255,0.07); }
+    .history-item.active { background: rgba(56,138,221,0.2); border-color: rgba(56,138,221,0.3); }
+    .history-item-title { font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item-time { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+    .sidebar-user { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue-600); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; flex-shrink: 0; }
+    .user-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); }
+    .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+
+    /* ── Main ── */
+    .chat-main { display: flex; flex-direction: column; background: #EBF3FC; overflow: hidden; }
+
+    .topbar { background: var(--white); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.06); flex-shrink: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .bot-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse-green 2s infinite; }
+    @keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.85)} }
+    .topbar-title { font-size: 15px; font-weight: 500; color: var(--gray-900); }
+    .topbar-subtitle { font-size: 12px; color: var(--gray-500); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--blue-50); color: var(--blue-600); font-weight: 500; border: 1px solid var(--blue-100); }
+    .icon-btn { width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid rgba(0,0,0,0.08); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray-500); transition: background 0.12s, color 0.12s; }
+    .icon-btn:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .api-status { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+    .api-status.mock { background: var(--amber-light); color: var(--amber); }
+    .api-status.live { background: var(--green-light); color: var(--green); }
+    .api-status.error { background: var(--red-light); color: var(--red); }
+
+    /* ── Messages ── */
+    .messages-area { flex: 1; overflow-y: auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+    .messages-area::-webkit-scrollbar { width: 5px; }
+    .messages-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 5px; }
+
+    .date-chip { text-align: center; font-size: 11px; color: var(--gray-500); display: flex; align-items: center; gap: 10px; align-self: center; }
+    .date-chip::before, .date-chip::after { content:''; width: 60px; height: 1px; background: rgba(0,0,0,0.1); }
+
+    .msg-row { display: flex; gap: 12px; align-items: flex-end; animation: fadeUp 0.25s ease both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .msg-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+    .msg-avatar.bot { background: var(--blue-600); color: white; }
+    .msg-avatar.user-av { background: var(--blue-50); color: var(--blue-600); border: 1px solid var(--blue-100); }
+
+    .bubble-group { max-width: 62%; }
+    .msg-row.user .bubble-group { align-items: flex-end; display: flex; flex-direction: column; }
+
+    .bubble { padding: 12px 16px; font-size: 14px; line-height: 1.65; border-radius: var(--radius-lg); position: relative; box-shadow: var(--shadow-sm); }
+    .bubble.bot { background: var(--white); color: var(--gray-900); border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg); }
+    .bubble.user { background: var(--blue-600); color: white; border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg); }
+
+    .bubble-time { font-size: 10.5px; color: var(--gray-400); margin-top: 5px; padding: 0 2px; }
+    .msg-row.user .bubble-time { text-align: right; }
+
+    .info-card { margin-top: 10px; background: var(--blue-50); border-radius: var(--radius-md); padding: 10px 14px; border: 1px solid var(--blue-100); display: flex; flex-direction: column; gap: 6px; }
+    .info-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .info-label { color: var(--gray-500); }
+    .info-value { font-weight: 500; color: var(--blue-800); }
+    .badge-green { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--green-light); color: var(--green); font-weight: 500; }
+
+    /* ── Quick replies ── */
+    .quick-section { padding: 4px 32px 12px; display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .quick-label { width: 100%; font-size: 11px; color: var(--gray-500); letter-spacing: 0.3px; margin-bottom: 2px; }
+    .qr-btn { font-family: var(--font); font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 20px; border: 1px solid var(--blue-100); background: var(--white); color: var(--blue-600); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); }
+    .qr-btn:hover { background: var(--blue-50); border-color: var(--blue-300); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(24,95,165,0.12); }
+
+    /* ── Input ── */
+    .input-bar { background: var(--white); padding: 14px 24px 18px; border-top: 1px solid rgba(0,0,0,0.06); flex-shrink: 0; }
+    .input-inner { display: flex; align-items: center; gap: 10px; background: var(--gray-50); border-radius: var(--radius-xl); border: 1.5px solid rgba(0,0,0,0.08); padding: 6px 8px 6px 18px; transition: border-color 0.15s, box-shadow 0.15s; }
+    .input-inner:focus-within { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(56,138,221,0.1); background: var(--white); }
+    .chat-input { flex: 1; font-family: var(--font); font-size: 14px; background: transparent; border: none; outline: none; color: var(--gray-900); padding: 6px 0; }
+    .chat-input::placeholder { color: var(--gray-300); }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-600); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s, transform 0.1s, box-shadow 0.15s; box-shadow: 0 2px 8px rgba(24,95,165,0.3); }
+    .send-btn:hover { background: var(--blue-500); }
+    .send-btn:active { transform: scale(0.93); }
+    .input-hint { font-size: 11px; color: var(--gray-300); text-align: center; margin-top: 8px; }
+
+    /* ── Typing ── */
+    .typing-bubble { background: var(--white); border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg); padding: 12px 16px; display: flex; gap: 5px; align-items: center; box-shadow: var(--shadow-sm); }
+    .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-300); animation: tdot 1.3s infinite; }
+    .typing-dot:nth-child(2){animation-delay:0.18s} .typing-dot:nth-child(3){animation-delay:0.36s}
+    @keyframes tdot { 0%,60%,100%{transform:translateY(0);opacity:0.5} 30%{transform:translateY(-5px);opacity:1} }
+
+    /* ── Welcome ── */
+    .welcome-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px; }
+    .welcome-icon { width: 64px; height: 64px; background: var(--blue-600); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; box-shadow: 0 8px 24px rgba(24,95,165,0.3); }
+    .welcome-title { font-size: 22px; font-weight: 600; color: var(--gray-900); letter-spacing: -0.5px; }
+    .welcome-sub { font-size: 14px; color: var(--gray-500); text-align: center; max-width: 340px; line-height: 1.6; }
+    .welcome-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; width: 100%; max-width: 440px; }
+    .welcome-card { background: var(--white); border: 1px solid rgba(0,0,0,0.07); border-radius: var(--radius-lg); padding: 14px 16px; cursor: pointer; transition: all 0.15s; text-align: left; font-family: var(--font); box-shadow: var(--shadow-sm); }
+    .welcome-card:hover { border-color: var(--blue-300); background: var(--blue-50); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(24,95,165,0.1); }
+    .wc-icon { font-size: 20px; margin-bottom: 6px; }
+    .wc-title { font-size: 13px; font-weight: 500; color: var(--gray-900); margin-bottom: 3px; }
+    .wc-desc { font-size: 11.5px; color: var(--gray-500); line-height: 1.5; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-row">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="9" r="4" fill="white" opacity="0.9"/>
+            <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+            <circle cx="19" cy="5" r="3" fill="rgba(133,183,235,0.6)"/>
+            <path d="M19 3.5v3M17.5 5h3" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Sunny</div>
+          <div class="brand-sub">HR Assistant</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <button class="new-chat-btn" onclick="startNewChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        New conversation
+      </button>
+    </div>
+    <div class="sidebar-section" style="padding-bottom:4px;">
+      <div class="sidebar-label">Recent</div>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-item" onclick="loadHistory(0)"><div class="history-item-title">Leave balance enquiry</div><div class="history-item-time">Today</div></div>
+      <div class="history-item" onclick="loadHistory(1)"><div class="history-item-title">Payroll slip — March</div><div class="history-item-time">Yesterday</div></div>
+      <div class="history-item" onclick="loadHistory(2)"><div class="history-item-title">Onboarding documents</div><div class="history-item-time">Mar 24</div></div>
+      <div class="history-item" onclick="loadHistory(3)"><div class="history-item-title">Work from home policy</div><div class="history-item-time">Mar 21</div></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">HR</div>
+      <div><div class="user-name">HR Team Member</div><div class="user-role">Internal · SharePoint</div></div>
+    </div>
+  </aside>
+
+  <!-- Main chat -->
+  <main class="chat-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="bot-dot"></div>
+        <div>
+          <div class="topbar-title">Sunny</div>
+          <div class="topbar-subtitle">Connected to SharePoint HR Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="api-status mock" id="apiStatus">
+          <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="currentColor"/></svg>
+          <span id="apiStatusText">Backend not running</span>
+        </div>
+        <span class="topbar-badge">Internal HR</span>
+        <button class="icon-btn" title="Clear chat" onclick="startNewChat()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="welcomeScreen" class="welcome-screen">
+      <div class="welcome-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="9" r="4.5" fill="white" opacity="0.9"/>
+          <path d="M3 22c0-5 4-9 9-9s9 4 9 9" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+          <circle cx="19.5" cy="5" r="3" fill="rgba(133,183,235,0.7)"/>
+          <path d="M19.5 3.5v3M18 5h3" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="welcome-title">Good morning! I'm Sunny ☀️</div>
+      <div class="welcome-sub">Your internal HR assistant, connected to your SharePoint portal. Ask me anything about leaves, payroll, policies, and more.</div>
+      <div class="welcome-cards">
+        <button class="welcome-card" onclick="sendQuick('How many leave days do I have left?')"><div class="wc-icon">🗓️</div><div class="wc-title">Leave balance</div><div class="wc-desc">Check remaining days</div></button>
+        <button class="welcome-card" onclick="sendQuick('Send me my latest payslip')"><div class="wc-icon">💰</div><div class="wc-title">Payroll & payslips</div><div class="wc-desc">Salary & reimbursements</div></button>
+        <button class="welcome-card" onclick="sendQuick('What is the WFH policy?')"><div class="wc-icon">🏠</div><div class="wc-title">HR Policies</div><div class="wc-desc">WFH, attendance, conduct</div></button>
+        <button class="welcome-card" onclick="sendQuick('Where can I find onboarding documents?')"><div class="wc-icon">📄</div><div class="wc-title">HR Documents</div><div class="wc-desc">Forms, letters, contracts</div></button>
+      </div>
+    </div>
+
+    <div class="messages-area" id="messagesArea" style="display:none;"></div>
+
+    <div class="quick-section" id="quickSection" style="display:none;">
+      <div class="quick-label">Suggested follow-ups</div>
+      <button class="qr-btn" onclick="sendQuick('How do I apply for leave?')">🗓️ Apply for leave</button>
+      <button class="qr-btn" onclick="sendQuick('Show me the leave policy')">📋 Leave policy</button>
+      <button class="qr-btn" onclick="sendQuick('Send me my latest payslip')">💰 Payslip</button>
+      <button class="qr-btn" onclick="sendQuick('Where are the HR documents?')">📄 HR docs</button>
+    </div>
+
+    <div class="input-bar">
+      <div class="input-inner">
+        <input class="chat-input" id="chatInput" type="text" placeholder="Ask Sunny anything about HR…" onkeydown="handleKey(event)" autocomplete="off"/>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Sunny is connected to your internal SharePoint HR data only</div>
+    </div>
+  </main>
+</div>
+
+<script>
+  /* ── Config ── */
+  const BACKEND_URL = "http://localhost:8000"; // Change this when deploying
+
+  /* ── State ── */
+  let inChat = false;
+  let backendOnline = false;
+
+  /* ── Check if backend is running ── */
+  async function checkBackend() {
+    try {
+      const res = await fetch(BACKEND_URL + "/", { signal: AbortSignal.timeout(2000) });
+      if (res.ok) {
+        backendOnline = true;
+        document.getElementById("apiStatus").className = "api-status live";
+        document.getElementById("apiStatusText").textContent = "Backend connected";
+      }
+    } catch {
+      backendOnline = false;
+      document.getElementById("apiStatus").className = "api-status mock";
+      document.getElementById("apiStatusText").textContent = "Backend not running — mock mode";
+    }
+  }
+
+  checkBackend();
+  setInterval(checkBackend, 10000); // re-check every 10 seconds
+
+  /* ── Mock fallback responses ── */
+  const mockData = {
+    leave: { reply: "Here is your current leave balance:", card: [{label:"Annual Leave",value:"12 days remaining",badge:"green"},{label:"Sick Leave",value:"3 days remaining",badge:"green"},{label:"Carry Forward",value:"5 days (expires Jun 30)",badge:null}], followup: "Would you like to apply for leave or view the policy?" },
+    payslip: { reply: "Here is your latest payslip:", card: [{label:"Month",value:"March 2025",badge:null},{label:"Net Pay",value:"₹ 78,420",badge:null},{label:"Status",value:"Processed",badge:"green"}], followup: "Need a previous month or help with reimbursements?" },
+    wfh: { reply: "WFH policy from SharePoint:\n\n• Up to 2 days/week for eligible roles\n• Manager approval needed by Friday prior\n• Core hours: 10 AM – 4 PM\n• IT security policy applies", followup: "Want me to raise a WFH request?" },
+    onboarding: { reply: "Found these in the SharePoint HR library:", card: [{label:"Onboarding Checklist",value:"HR Docs → New Joinee",badge:null},{label:"IT Access Form",value:"IT → Requests",badge:null},{label:"Policy Handbook",value:"Policies → 2025",badge:null}], followup: "Shall I help you fill any of these?" },
+    default: { reply: "I received your message! Once the backend is running and SharePoint is connected, I'll fetch exact HR data for you. Try asking about: leave balance, payslip, WFH policy, or HR documents." }
+  };
+
+  function getMockResponse(text) {
+    const t = text.toLowerCase();
+    if (t.includes("leave") || t.includes("days")) return mockData.leave;
+    if (t.includes("pay") || t.includes("salary") || t.includes("slip")) return mockData.payslip;
+    if (t.includes("wfh") || t.includes("work from home") || t.includes("remote")) return mockData.wfh;
+    if (t.includes("onboarding") || t.includes("document") || t.includes("form")) return mockData.onboarding;
+    return mockData.default;
+  }
+
+  /* ── Helpers ── */
+  function now() { return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+
+  function showChatView() {
+    if (!inChat) {
+      document.getElementById("welcomeScreen").style.display = "none";
+      document.getElementById("messagesArea").style.display = "flex";
+      document.getElementById("quickSection").style.display = "flex";
+      inChat = true;
+      const chip = document.createElement("div");
+      chip.className = "date-chip"; chip.textContent = "Today";
+      document.getElementById("messagesArea").appendChild(chip);
+    }
+  }
+
+  function addUserMessage(text) {
+    showChatView();
+    const area = document.getElementById("messagesArea");
+    const row = document.createElement("div");
+    row.className = "msg-row user";
+    row.innerHTML = `<div class="bubble-group"><div class="bubble user">${escHtml(text)}</div><div class="bubble-time" style="text-align:right;color:var(--gray-400)">${now()}</div></div><div class="msg-avatar user-av">HR</div>`;
+    area.appendChild(row);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function showTyping() {
+    const area = document.getElementById("messagesArea");
+    const row = document.createElement("div");
+    row.className = "msg-row"; row.id = "typingRow";
+    row.innerHTML = `<div class="msg-avatar bot">S</div><div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    area.appendChild(row);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function removeTyping() { const t = document.getElementById("typingRow"); if(t) t.remove(); }
+
+  function addBotMessage(data) {
+    removeTyping();
+    const area = document.getElementById("messagesArea");
+    const row = document.createElement("div");
+    row.className = "msg-row";
+    let cardHTML = "";
+    if (data.card) {
+      cardHTML = `<div class="info-card">` + data.card.map(r =>
+        `<div class="info-row"><span class="info-label">${r.label}</span><span class="info-value">${r.badge==="green" ? `<span class="badge-green">${r.value}</span>` : r.value}</span></div>`
+      ).join("") + `</div>`;
+    }
+    const followHTML = data.followup ? `<div style="margin-top:8px;font-size:13px;color:var(--gray-500)">${data.followup}</div>` : "";
+    const replyHTML = (data.reply||"").replace(/\n/g,"<br>");
+    row.innerHTML = `<div class="msg-avatar bot">S</div><div class="bubble-group"><div class="bubble bot">${replyHTML}${cardHTML}${followHTML}</div><div class="bubble-time">${now()}</div></div>`;
+    area.appendChild(row);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function escHtml(t) { return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function updateHistory(text) {
+    const list = document.getElementById("historyList");
+    list.querySelectorAll(".history-item").forEach(i => i.classList.remove("active"));
+    const item = document.createElement("div");
+    item.className = "history-item active";
+    item.innerHTML = `<div class="history-item-title">${escHtml(text.length > 34 ? text.slice(0,34)+"…" : text)}</div><div class="history-item-time">Just now</div>`;
+    item.onclick = () => { list.querySelectorAll(".history-item").forEach(i=>i.classList.remove("active")); item.classList.add("active"); };
+    list.insertBefore(item, list.firstChild);
+  }
+
+  function loadHistory(idx) {
+    document.getElementById("historyList").querySelectorAll(".history-item").forEach((i,n) => i.classList.toggle("active", n===idx));
+  }
+
+  /* ── Send ── */
+  async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    addUserMessage(text);
+    showTyping();
+    updateHistory(text);
+
+    if (backendOnline) {
+      // Call real backend
+      try {
+        const res = await fetch(BACKEND_URL + "/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, user: "HR User" })
+        });
+        const data = await res.json();
+        addBotMessage(data);
+        return;
+      } catch {
+        // Fall through to mock if request fails
+      }
+    }
+
+    // Mock fallback
+    const delay = 900 + Math.random() * 500;
+    setTimeout(() => addBotMessage(getMockResponse(text)), delay);
+  }
+
+  function sendQuick(text) { document.getElementById("chatInput").value = text; sendMessage(); }
+  function handleKey(e) { if (e.key === "Enter") sendMessage(); }
+
+  function startNewChat() {
+    inChat = false;
+    const area = document.getElementById("messagesArea");
+    area.innerHTML = ""; area.style.display = "none";
+    document.getElementById("quickSection").style.display = "none";
+    document.getElementById("welcomeScreen").style.display = "flex";
+    document.getElementById("historyList").querySelectorAll(".history-item").forEach(i=>i.classList.remove("active"));
+    document.getElementById("chatInput").focus();
+  }
+</script>
+</body>
+</html>
